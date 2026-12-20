@@ -18,6 +18,17 @@ def validate(line: str) -> None:
         raise ValueError("the entry must be a single line")
 
 
+def check_premise(line: str) -> None:
+    # A review needs its two star ratings up front and the snooze
+    # button treated as a personal insult for the close.
+    lowered = line.lower()
+    for cue in ("five stars", "one star", "snooze button", "resents"):
+        if cue not in lowered:
+            raise ValueError(f"the alarm review lost its cue: {cue}")
+    if lowered.index("persistence") > lowered.index("mercy"):
+        raise ValueError("praise persistence before damning mercy")
+
+
 def output_folder() -> Path:
     configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if configured:
@@ -30,6 +41,7 @@ def output_folder() -> Path:
 
 def main() -> None:
     validate(LINE)
+    check_premise(LINE)
     folder = output_folder()
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / "entry.txt"
